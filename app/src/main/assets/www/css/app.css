@@ -124,3 +124,11 @@ html[dir=rtl] .hdr .back{transform:scaleX(-1)}
 .ib .ctl{display:none;gap:6px;justify-content:center;margin-top:10px;flex-wrap:wrap}
 body:not(.tv) .ib .ctl{display:flex}
 .ib .ctl button{background:#ffffff1f;border:1px solid #ffffff30;color:#fff;border-radius:12px;min-width:44px;height:44px;font-size:1.1em}
+
+.tc{z-index:1}.ib{z-index:3}.osd,.zap{z-index:2}
+.pl .tc{touch-action:none}
+.ib .prg,.ib .ctl{direction:ltr}
+.ib .prg .pbar{height:10px;position:relative;touch-action:none;cursor:pointer}
+.ib .prg .pbar::after{content:'';position:absolute;inset:-20px 0}
+.ib .prg .pbar i{border-radius:5px}
+.ib .ctl button{touch-action:manipulation}

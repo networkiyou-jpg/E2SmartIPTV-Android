@@ -23,11 +23,40 @@ export class PlayerScreen extends Screen {
       <div class="subs" style="position:absolute;left:6%;right:6%;bottom:14%;text-align:center;font-size:1.5em;color:#fff;text-shadow:0 0 6px #000,0 0 3px #000;white-space:pre-line"></div>
       <div class="ib"></div><div class="tc"></div></div>`;
     this.pl = this.el.querySelector('.pl'); this.ib = this.el.querySelector('.ib'); this.spin = this.el.querySelector('.spin'); this.zapEl = this.el.querySelector('.zap'); this.osd = this.el.querySelector('.osd'); this.subEl = this.el.querySelector('.subs');
-    this.el.querySelector('.tc').addEventListener('click', () => { this.toggleInfo(); });
+    this.bindTouch(this.el.querySelector('.tc'));
     this.unsub = onPlayerEvent((e) => this.onEvent(e));
     keepAwake(true);
     player.rect(0, 0, 0, 0);          // full screen (the live preview may have left a small window)
     this.start();
+  }
+  /** Tap = show/hide the bar; horizontal swipe = seek (movies); double tap left/right = -/+10 s. */
+  bindTouch(tc) {
+    let d = null, lastTap = 0, lastX = 0;
+    tc.addEventListener('pointerdown', (e) => { d = { x: e.clientX, y: e.clientY, t: Date.now(), moved: false }; });
+    tc.addEventListener('pointermove', (e) => {
+      if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y;
+      if (Math.abs(dx) > 25 && Math.abs(dx) > Math.abs(dy) * 1.5 && !this.live && this.dur) { d.moved = true; const t = Math.max(0, Math.min(this.dur, this.pos + (dx / tc.clientWidth) * 180000)); this.osdMsg((dx > 0 ? '⏩ ' : '⏪ ') + fmtDur(t / 1000)); d.target = t; }
+    });
+    tc.addEventListener('pointerup', (e) => {
+      if (!d) return; const dd = d; d = null;
+      if (dd.moved && dd.target != null) { player.seek(dd.target); this.showInfo(); return; }
+      if (Math.abs(e.clientX - dd.x) > 20 || Math.abs(e.clientY - dd.y) > 20) return;
+      const t = Date.now();
+      if (t - lastTap < 350 && !this.live) { const fwd = e.clientX > tc.clientWidth / 2; player.seekRel(fwd ? 10000 : -10000); this.osdMsg(fwd ? '⏩ 10s' : '⏪ 10s'); lastTap = 0; return; }
+      lastTap = t; clearTimeout(this.tapT); this.tapT = setTimeout(() => { if (lastTap === t) this.toggleInfo(); }, this.live ? 0 : 360);
+    });
+    tc.addEventListener('pointercancel', () => { d = null; });
+  }
+  /** Drag on the progress bar to seek (movies / catch-up). */
+  bindBar() {
+    const bar = this.ib.querySelector('.prg .pbar'); if (!bar) return;
+    let drag = false;
+    const frac = (e) => { const r = bar.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); };
+    const show = (e) => { const f = frac(e); bar.firstElementChild.style.width = f * 100 + '%'; const pp = this.ib.querySelector('.pp'); if (pp) pp.textContent = fmtDur((f * this.dur) / 1000); return f; };
+    bar.addEventListener('pointerdown', (e) => { if (!this.dur) return; drag = true; this.dragging = true; bar.setPointerCapture(e.pointerId); show(e); e.stopPropagation(); clearTimeout(this.hideT); });
+    bar.addEventListener('pointermove', (e) => { if (drag) show(e); });
+    const end = (e) => { if (!drag) return; drag = false; this.dragging = false; const f = frac(e); player.seek(f * this.dur); this.pos = f * this.dur; this.showInfo(); };
+    bar.addEventListener('pointerup', end); bar.addEventListener('pointercancel', () => { drag = false; this.dragging = false; });
   }
   destroy() {
     this.unsub && this.unsub(); keepAwake(false); this.saveResume(true); player.rect(0, 0, 0, 0); player.stop();
@@ -99,6 +128,7 @@ export class PlayerScreen extends Screen {
       <div class="prg"><span class="pp">0:00</span><div class="pbar"><i style="width:0"></i></div><span class="pd"></span></div>
       <div class="nn"><span class="nw"></span><span class="nx"></span></div><div class="tiles7"></div><div class="ctl"><button data-k="PREV">⏮</button><button data-k="REW">⏪</button><button data-k="PLAYPAUSE">${this.playing ? '⏸' : '▶'}</button><button data-k="FF">⏩</button><button data-k="NEXT">⏭</button><button data-k="RED">⏺</button><button data-k="GREEN">🔊</button><button data-k="YELLOW">CC</button><button data-k="BLUE">⚙</button></div>`;
     this.ib.querySelectorAll('.ctl button').forEach((b) => { b.onclick = (ev) => { ev.stopPropagation(); this.key(b.dataset.k); this.showInfo(); }; });
+    this.bindBar();
     this.updateInfo();
     if (this.live && it.key && app.sub) {
       const list = await listings(app.sub, it, 6); const { cur, nxt } = nowNext(list);
@@ -112,6 +142,8 @@ export class PlayerScreen extends Screen {
   async updateInfo() {
     const ib = this.ib; if (!ib.classList.contains('on')) return;
     const pp = ib.querySelector('.pp'), pd = ib.querySelector('.pd'), bar = ib.querySelector('.pbar i'); if (!pp) return;
+    const pb = ib.querySelector('[data-k="PLAYPAUSE"]'); if (pb) pb.textContent = this.playing ? '⏸' : '▶';
+    if (this.dragging) return;
     if (this.dur) { pp.textContent = fmtDur(this.pos / 1000); pd.textContent = fmtDur(this.dur / 1000); bar.style.width = Math.min(100, (this.pos / this.dur) * 100) + '%'; }
     else if (this.live && this.epgCur) { const e = this.epgCur, t = now(); pp.textContent = hm(e.start); pd.textContent = hm(e.stop); bar.style.width = Math.max(0, Math.min(100, ((t - e.start) / (e.stop - e.start)) * 100)) + '%'; }
     else { pp.textContent = this.playing ? '▶' : '⏸'; pd.textContent = ''; bar.style.width = '0'; }
