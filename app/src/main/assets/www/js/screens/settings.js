@@ -12,6 +12,7 @@ export function applyTheme() {
   const t = THEMES[settings.get('theme')] || THEMES.dark; const r = document.documentElement.style;
   r.setProperty('--accent', t[0]); r.setProperty('--accent2', t[1]); r.setProperty('--sub', t[2]); r.setProperty('--base', t[3]);
   r.setProperty('--fs', { small: 0.88, normal: 1, large: 1.18, xlarge: 1.35 }[settings.get('font_size')] || 1);
+  r.setProperty('--bg', `url(../img/bg_${settings.get('theme') in THEMES ? settings.get('theme') : 'dark'}.jpg)`);
   r.setProperty('--panel', settings.get('transparency') === 'on' ? 'rgba(255,255,255,.06)' : 'rgba(40,52,72,1)');
 }
 const B = [[true, 'On'], [false, 'Off']];

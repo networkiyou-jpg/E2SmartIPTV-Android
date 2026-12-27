@@ -6,7 +6,7 @@ html.transparent,html.transparent body,html.transparent #app{background:transpar
 html.transparent .screen:not(.under){background:transparent}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--base)}
 #stack{flex:1;position:relative;min-height:0}
-.screen{position:absolute;inset:0;display:flex;flex-direction:column;background:linear-gradient(160deg,var(--base),color-mix(in srgb,var(--base) 70%,var(--accent) 14%));overflow:hidden}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden}
 .screen.under{display:none}
 #footer{display:flex;gap:8px;padding:6px 10px;background:rgba(0,0,0,.35);min-height:0;flex-wrap:wrap;justify-content:center;z-index:5}
 #footer:empty{display:none}
@@ -132,3 +132,78 @@ body:not(.tv) .ib .ctl{display:flex}
 .ib .prg .pbar::after{content:'';position:absolute;inset:-20px 0}
 .ib .prg .pbar i{border-radius:5px}
 .ib .ctl button{touch-action:manipulation}
+
+/* ================= Plugin look (E2Smart iptv for Enigma2) ================= */
+:root{--bg:url(../img/bg_dark.jpg);--glass:rgba(6,16,34,.62);--edge:color-mix(in srgb,var(--accent2) 32%,transparent)}
+html:not(.transparent),html:not(.transparent) body{background:var(--base) var(--bg) center/cover no-repeat fixed}
+html:not(.transparent) #app{background:transparent}
+.screen{background:transparent}
+.screen.live{background:transparent}
+/* header: logo | title ........ clock + date */
+.hdr{background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,0));border:0;padding:8px 22px;gap:16px;min-height:64px}
+.hdr .hlogo{height:40px;width:auto;flex:none}
+.hdr h1{font-size:1.5em;font-weight:700;letter-spacing:.2px}
+.hdr .clk{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1;margin-inline-start:auto;flex:none}
+.hdr .clk b{font-size:2em;font-weight:700;letter-spacing:1px}.hdr .clk small{color:var(--sub);font-size:.85em}
+.hdr .sub{display:none}
+@media (max-width:700px){.hdr .hlogo{display:none}.hdr .clk b{font-size:1.4em}.hdr .clk small{display:none}.hdr h1{font-size:1.15em}}
+/* glass panels */
+.pane,.form,.detail,.vl:not(.c1):not(.c2){background:var(--glass);border:1px solid var(--edge);border-radius:20px;box-shadow:0 8px 32px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.03)}
+.split{gap:14px;padding:0 18px 8px}
+.pane{border-inline-end:1px solid var(--edge);overflow:hidden}
+.pane .ph{background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 35%,transparent),transparent);color:var(--text);font-weight:700;padding:10px 16px}
+.form{margin:0 18px 8px;padding:12px 14px}
+.detail{margin:0 18px 8px}
+.screen>.vl{margin:0 18px 8px}
+.screen.live .hdr,.screen.live .pane:not(.prev),.screen.live .prev .epgbox{background:var(--glass)}
+.hdr{background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,0))!important}
+.screen.live .hdr{background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.2))!important}
+/* selection bar */
+.f.focus,.vi.focus{outline:2px solid var(--accent2);outline-offset:-2px;border-radius:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 55%,transparent),color-mix(in srgb,var(--accent2) 18%,transparent))!important;box-shadow:0 0 22px color-mix(in srgb,var(--accent2) 45%,transparent)}
+.vi.sel:not(.focus){background:rgba(255,255,255,.07)}
+.srow{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06)}
+.srow.f.focus{border-color:transparent}
+/* HOME */
+.home{flex:1;display:flex;gap:18px;padding:6px 22px 8px;min-height:0}
+.hmenu{width:300px;flex:none;background:var(--glass);border:1px solid var(--edge);border-radius:20px;padding:10px;overflow:auto;display:flex;flex-direction:column;gap:3px}
+.mi{display:flex;align-items:center;gap:14px;padding:11px 14px;border-radius:12px;cursor:pointer;font-weight:500}
+.mi img{width:26px;height:26px;flex:none;opacity:.9}.mi.locked{opacity:.45}
+.hcards{flex:1;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:1.55fr 1fr;gap:16px;min-width:0}
+.hc0{grid-column:1/4}.hc1{grid-column:4/6}.hc2{grid-column:6/7}
+.hc3{grid-column:1/3}.hc4{grid-column:3/5}.hc5{grid-column:5/7}
+.hc{border-radius:22px;position:relative;overflow:hidden;color:#e6e6e6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;border:1px solid rgba(255,255,255,.10);box-shadow:0 10px 26px rgba(0,0,0,.45);text-align:center;padding:10px;min-height:0}
+.hc::before{content:'';position:absolute;inset:0;background:radial-gradient(120% 70% at 25% 0%,rgba(255,255,255,.22),transparent 60%),radial-gradient(90% 60% at 100% 100%,rgba(0,0,0,.35),transparent 70%);pointer-events:none}
+.hc svg{width:clamp(34px,5.2vw,86px);height:auto;max-height:42%;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45))}
+.hc .hl{font-weight:800;font-size:clamp(1em,1.9vw,2em);text-shadow:0 2px 4px rgba(0,0,0,.5);position:relative;text-transform:uppercase;letter-spacing:.5px}
+.hc .hs{color:#e6f0ffcc;font-size:clamp(.7em,1vw,1em);position:relative}
+.hc3 svg,.hc4 svg,.hc5 svg,.hc2 svg{width:clamp(28px,3.6vw,60px)}
+.c-live{background:linear-gradient(160deg,#0090c0,#0a4a9a 55%,#05235f)}
+.c-movies{background:linear-gradient(160deg,#a21a3b,#640d23 60%,#380512)}
+.c-series{background:linear-gradient(160deg,#7b2dd0,#3d1678 60%,#210a4b)}
+.c-catchup{background:linear-gradient(160deg,#00a077,#005d44 60%,#003325)}
+.c-vod{background:linear-gradient(160deg,#d4802a,#8a480d 60%,#582500)}
+.c-subs{background:linear-gradient(160deg,#1a62d6,#093281 60%,#05174a)}
+.hc.focus{outline:3px solid #7ff3ff!important;outline-offset:-3px;border-radius:22px!important;background-blend-mode:normal;box-shadow:0 0 0 2px #00e5ff55,0 0 34px #00d9ffaa!important;transform:scale(1.015)}
+.hc.locked{filter:grayscale(.7) brightness(.7)}
+.statusbar{display:flex;align-items:center;gap:12px;padding:8px 26px 10px;color:var(--sub);font-size:.9em}
+.statusbar .dot{width:10px;height:10px;border-radius:50%;background:#ef4444}.statusbar .dot.on{background:#22c55e;box-shadow:0 0 8px #22c55e}
+@media (max-width:900px){
+  .home{flex-direction:column;overflow:auto}
+  .hmenu{width:auto;flex-direction:row;flex-wrap:wrap;order:2;padding:8px}.mi{padding:8px 12px;font-size:.9em}.mi img{width:20px;height:20px}
+  .hcards{grid-template-columns:repeat(2,1fr);grid-template-rows:none;grid-auto-rows:minmax(120px,22vw)}
+  .hc0,.hc1,.hc2,.hc3,.hc4,.hc5{grid-column:auto}.hc0{grid-column:1/3}
+}
+/* footer like the plugin: coloured keys, no pills */
+#footer{background:linear-gradient(0deg,rgba(0,0,0,.6),rgba(0,0,0,0));gap:22px;padding:6px 14px 10px}
+.fbtn{background:none;border:0;padding:4px 6px;color:var(--text)}
+.fbtn i{width:14px;height:14px;border-radius:4px}
+/* cards of movies */
+.card{border:1px solid rgba(255,255,255,.1);background:rgba(8,18,38,.7)}
+.vi.focus .card{border-color:var(--accent2)}
+.menu,.dlg{background:#0b1a33}
+.modal .box{background:#0b1a33;border:1px solid var(--edge);box-shadow:0 0 40px rgba(0,0,0,.6)}
+/* live screen is transparent (video hole), so its panels carry the theme background themselves */
+.screen.live .pane:not(.prev),.screen.live .prev .epgbox{background:linear-gradient(var(--glass),var(--glass)),var(--base) var(--bg) center/cover fixed!important}
+.screen.live .hdr{background:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.25)),var(--base) var(--bg) center/cover fixed!important}
+@media (max-width:900px){.hc5{grid-column:1/3}}
+.srow.sec{background:none!important;border:0!important}
