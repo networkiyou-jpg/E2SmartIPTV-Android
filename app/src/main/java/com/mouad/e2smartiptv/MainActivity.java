@@ -146,6 +146,15 @@ public class MainActivity extends Activity {
             }
             return true;                        // the UI decides what BACK does (never closes by accident)
         }
+        if (code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN || code == KeyEvent.KEYCODE_VOLUME_MUTE) {
+            if (e.getAction() == KeyEvent.ACTION_DOWN) {
+                android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
+                int dir = code == KeyEvent.KEYCODE_VOLUME_UP ? android.media.AudioManager.ADJUST_RAISE
+                        : code == KeyEvent.KEYCODE_VOLUME_DOWN ? android.media.AudioManager.ADJUST_LOWER : android.media.AudioManager.ADJUST_TOGGLE_MUTE;
+                am.adjustStreamVolume(android.media.AudioManager.STREAM_MUSIC, dir, android.media.AudioManager.FLAG_SHOW_UI);
+            }
+            return true;
+        }
         String name = nameOf(code);
         if (name != null) {
             if (e.getAction() == KeyEvent.ACTION_DOWN && pageReady) {

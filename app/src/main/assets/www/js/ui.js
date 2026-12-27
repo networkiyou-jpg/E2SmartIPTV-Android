@@ -61,6 +61,7 @@ export function focusKey(root, k) {
   return false;
 }
 
+export function setTransparent(on) { document.documentElement.classList.toggle('transparent', !!on); document.body.classList.toggle('transparent', !!on); }
 // ---------- navigation stack ----------
 export class Screen {
   constructor() { this.el = el('<div class="screen"></div>'); this.footer = []; this.transparent = false; }
@@ -77,7 +78,7 @@ export const nav = {
   push(s) {
     const prev = this.top(); if (prev) { prev.hide(); prev.el.classList.add('under'); }
     this.stack.push(s); $('#stack').appendChild(s.el);
-    document.body.classList.toggle('transparent', !!s.transparent);
+    setTransparent(s.transparent);
     s.mount(); renderFooter(s); s.show();
     return s;
   },
@@ -85,10 +86,10 @@ export const nav = {
     if (this.stack.length <= 1) return false;
     const s = this.stack.pop(); s.hide(); s.destroy(); s.el.remove();
     const t = this.top(); t.el.classList.remove('under');
-    document.body.classList.toggle('transparent', !!t.transparent);
+    setTransparent(t.transparent);
     renderFooter(t); t.show(); return true;
   },
-  replace(s) { const old = this.stack.pop(); if (old) { old.hide(); old.destroy(); old.el.remove(); } this.stack.push(s); $('#stack').appendChild(s.el); document.body.classList.toggle('transparent', !!s.transparent); s.mount(); renderFooter(s); s.show(); },
+  replace(s) { const old = this.stack.pop(); if (old) { old.hide(); old.destroy(); old.el.remove(); } this.stack.push(s); $('#stack').appendChild(s.el); setTransparent(s.transparent); s.mount(); renderFooter(s); s.show(); },
   reset(s) { while (this.stack.length) { const o = this.stack.pop(); o.hide(); o.destroy(); o.el.remove(); } this.push(s); },
 };
 export function renderFooter(s) {

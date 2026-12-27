@@ -1,4 +1,4 @@
-import { Screen, nav, menu, prompt, toast, confirm, progress, message } from '../ui.js';
+import { Screen, nav, setTransparent, menu, prompt, toast, confirm, progress, message } from '../ui.js';
 import { el, esc, fmtDur, hm, now, humanSize } from '../util.js';
 import { _ } from '../i18n.js';
 import { settings, favs, hist } from '../store.js';
@@ -26,13 +26,14 @@ export class PlayerScreen extends Screen {
     this.el.querySelector('.tc').addEventListener('click', () => { this.toggleInfo(); });
     this.unsub = onPlayerEvent((e) => this.onEvent(e));
     keepAwake(true);
+    player.rect(0, 0, 0, 0);          // full screen (the live preview may have left a small window)
     this.start();
   }
   destroy() {
     this.unsub && this.unsub(); keepAwake(false); this.saveResume(true); player.rect(0, 0, 0, 0); player.stop();
     clearTimeout(this.hideT); clearTimeout(this.digT);
   }
-  show() { document.body.classList.add('transparent'); }
+  show() { setTransparent(true); }
   // ---------- playback ----------
   curItem() { const c = this.ctx; return c.items ? c.items[c.idx] : c.item; }
   start() {

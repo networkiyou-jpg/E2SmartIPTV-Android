@@ -2,8 +2,8 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;outline:none}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--base);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic","Noto Sans",sans-serif;font-size:calc(16px*var(--fs));user-select:none;-webkit-user-select:none}
 body.tv{font-size:calc(22px*var(--fs))}
-body.transparent,body.transparent #app{background:transparent!important}
-body.transparent .screen:not(.under){background:transparent}
+html.transparent,html.transparent body,html.transparent #app{background:transparent!important}
+html.transparent .screen:not(.under){background:transparent}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--base)}
 #stack{flex:1;position:relative;min-height:0}
 .screen{position:absolute;inset:0;display:flex;flex-direction:column;background:linear-gradient(160deg,var(--base),color-mix(in srgb,var(--base) 70%,var(--accent) 14%));overflow:hidden}

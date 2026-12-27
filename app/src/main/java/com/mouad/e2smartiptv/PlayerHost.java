@@ -49,13 +49,10 @@ final class PlayerHost {
     PlayerHost(Context ctx, FrameLayout root, Sink sink) {
         this.ctx = ctx;
         this.sink = sink;
-        view = new PlayerView(ctx);
+        view = (PlayerView) android.view.LayoutInflater.from(ctx).inflate(R.layout.player_view, root, false);
         view.setUseController(false);
         view.setKeepContentOnPlayerReset(false);
         view.setShutterBackgroundColor(Color.BLACK);
-        view.setBackgroundColor(Color.BLACK);
-        view.setLayoutParams(new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT));
         view.setVisibility(View.GONE);
         root.addView(view, 0);
     }

@@ -1,4 +1,4 @@
-import { Screen, nav, menu, prompt, toast, confirm, VList, focusKey } from '../ui.js';
+import { Screen, nav, setTransparent, menu, prompt, toast, confirm, VList, focusKey } from '../ui.js';
 import { esc, hm, now, debounce, normName } from '../util.js';
 import { _ } from '../i18n.js';
 import { app } from '../app.js';
@@ -13,7 +13,7 @@ import { openPlayer, PlayerScreen } from './player.js';
 import { CategoriesScreen } from './categories.js';
 
 export class LiveScreen extends Screen {
-  constructor(opts) { super(); this.opts = opts || {}; this.pane = 1; this.catIdx = 0; this.chans = []; }
+  constructor(opts) { super(); this.transparent = true; this.opts = opts || {}; this.pane = 1; this.catIdx = 0; this.chans = []; }
   mount() {
     this.setFooter([['RED', 'Favorite'], ['GREEN', 'Categories'], ['YELLOW', 'Search'], ['BLUE', 'Options']]);
     this.transparentPreview = true;
@@ -38,7 +38,7 @@ export class LiveScreen extends Screen {
     this.cats.layout(); this.list.layout(); this.placePreview();
   }
   placePreview() { if (this.narrow() || nav.top() !== this) return; const r = this.vid.getBoundingClientRect(); player.rect(r.left, r.top, r.width, r.height); }
-  show() { document.body.classList.add('transparent'); this.el.classList.add('live'); this.applyLayout(); if (this.previewKey) { this.previewKey = null; if (this.list.current()) this.preview(this.list.current(), true); } }
+  show() { setTransparent(true); this.el.classList.add('live'); this.applyLayout(); if (this.previewKey) { this.previewKey = null; if (this.list.current()) this.preview(this.list.current(), true); } }
   hide() { document.body.classList.remove('single'); }
   chRow(ch) {
     const fav = favs.inAny(ch.key);
