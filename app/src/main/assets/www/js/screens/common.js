@@ -1,6 +1,6 @@
 import { esc } from '../util.js';
 import { _ } from '../i18n.js';
-export const BRAND = 'Mouad IPTV Player';
+export const BRAND = 'E2Smart iptv';
 let _lg = 0;
 /** Brand mark: rounded play triangle with an orbit swoosh (crown on the royal theme). */
 export function logoSvg(h) {
@@ -15,7 +15,7 @@ const ICON_CLK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const ICON_WIFI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.6 16a5 5 0 0 1 6.8 0"/><circle cx="12" cy="19.2" r="1.2" fill="currentColor"/></svg>';
 const pillHtml = () => { const d = new Date(), on = navigator.onLine !== false; return `<span class="pi">${ICON_CAL}<span><b>${d.toLocaleDateString(undefined, { day: '2-digit', month: '2-digit', year: 'numeric' })}</b><small>${d.toLocaleDateString(undefined, { weekday: 'long' })}</small></span></span><i class="sep"></i><span class="pi">${ICON_CLK}<b class="tm">${pad2(d.getHours())}:${pad2(d.getMinutes())}</b></span><i class="sep wide"></i><span class="pi net ${on ? 'on' : 'off'} wide">${ICON_WIFI}<b>${on ? _('Connected') : _('Offline')}</b></span>`; };
 export const header = (title, sub, extra) => `<div class="hdr"><button class="back" data-back>‹</button><div class="brand">${logoSvg(34)}<span class="bn">${esc(title === BRAND ? BRAND : '')}</span></div><h1>${title === BRAND ? '' : esc(title)}</h1>${extra || ''}<div class="pill clk">${pillHtml()}</div></div>`;
-export const headerHome = (extra) => `<div class="hdr home-hdr"><div class="brand big">${logoSvg(64)}<div class="bt"><b>Mouad <em>IPTV</em> Player</b><small>Smart TV • Smart Entertainment</small></div></div>${extra || ''}<div class="pill clk">${pillHtml()}</div></div>`;
+export const headerHome = (extra) => `<div class="hdr home-hdr"><div class="brand big">${logoSvg(64)}<div class="bt"><b>E2Smart <em>iptv</em></b><small>by Mouad • Smart TV • Smart Entertainment</small></div></div>${extra || ''}<div class="pill clk">${pillHtml()}</div></div>`;
 setInterval(() => { document.querySelectorAll('.pill.clk').forEach((n) => { n.innerHTML = pillHtml(); }); }, 15000);
 window.addEventListener('online', () => document.querySelectorAll('.pill.clk').forEach((n) => { n.innerHTML = pillHtml(); }));
 window.addEventListener('offline', () => document.querySelectorAll('.pill.clk').forEach((n) => { n.innerHTML = pillHtml(); }));

@@ -76,7 +76,7 @@ export class SettingsScreen extends Screen {
 export class AboutScreen extends Screen {
   mount() {
     this.setFooter([['BACK', 'Back']]);
-    this.el.innerHTML = header(_('About')) + `<div class="form"><div class="big">Mouad IPTV Player</div><div class="kv"><b>${_('Version')}</b><span>${esc(app.version || '')}</span><b>${_('Developer')}</b><span>Mouad</span><b>Telegram</b><span>@Kingsharing1</span><b>${_('Platform')}</b><span>Android</span></div>
+    this.el.innerHTML = header(_('About')) + `<div class="form"><div class="big">E2Smart iptv</div><div class="kv"><b>${_('Version')}</b><span>${esc(app.version || '')}</span><b>${_('Developer')}</b><span>Mouad</span><b>Telegram</b><span>@Kingsharing1</span><b>${_('Platform')}</b><span>Android</span></div>
       <p style="color:var(--sub);padding:10px 16px;line-height:1.6">${_('IPTV player for Xtream Codes and M3U subscriptions: live TV with EPG, catch-up, movies, series, favorites, recording and subtitles.')}</p><div class="legal"><b>${_('Legal notice')}</b><p>${esc(_(DISCLAIMER))}</p></div></div>`;
     wireBack(this, nav);
   }
