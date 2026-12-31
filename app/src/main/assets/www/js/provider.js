@@ -25,7 +25,8 @@ async function refreshSubInner(sub, progress) {
     sub.account = { status: auth.user_info.status, exp: auth.user_info.exp_date, max: auth.user_info.max_connections };
     await db.clearProvider(pid);
     const fmt = settings.get('live_format');
-    for (const kind of ['live', 'movie', 'series']) {
+    // the three catalogues download and are written to the database in parallel
+    const doKind = async (kind) => {
       prog(kind);
       let cats = [];
       try { cats = await xt.categories(kind); } catch (e) { if (kind === 'live') throw e; }
@@ -48,7 +49,8 @@ async function refreshSubInner(sub, progress) {
       });
       await db.putItems(items);
       prog('done_' + kind, items.length);
-    }
+    };
+    await Promise.all(['live', 'movie', 'series'].map(doKind));
   } else {
     prog('download');
     const name = 'pl_' + pid + '.m3u';

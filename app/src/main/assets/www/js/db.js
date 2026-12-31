@@ -39,9 +39,9 @@ export const db = {
   },
   async putItems(items) {
     const d = await open();
-    for (let i = 0; i < items.length; i += 2000) {
+    for (let i = 0; i < items.length; i += 4000) {
       const tx = d.transaction('items', 'readwrite'); const s = tx.objectStore('items');
-      for (const it of items.slice(i, i + 2000)) s.put(it);
+      for (const it of items.slice(i, i + 4000)) s.put(it);
       await done(tx);
     }
   },

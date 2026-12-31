@@ -10,10 +10,10 @@ import { phone } from '../native.js';
 import { header, wireBack, DISCLAIMER } from './common.js';
 
 export async function loadWithProgress(sub) {
-  const p = progress(_('Loading') + ' ' + sub.name);
+  const p = progress(_('Loading') + ' ' + sub.name); const cnt = {};
   const labels = { auth: 'Signing in…', live: 'Live channels…', movie: 'Movies…', series: 'Series…', download: 'Downloading playlist…', parse: 'Reading playlist…' };
   try {
-    await refreshSub(sub, (step, n) => p.set(_(labels[step] || step) + (n ? ' ' + n : '')));
+    await refreshSub(sub, (step, n) => { if (step.startsWith('done_')) cnt[step.slice(5)] = n; const d = Object.keys(cnt).map((k) => _(labels[k]).replace('…', '') + ' ' + cnt[k]).join(' · '); p.set(_(labels[step] || labels[step.slice(5)] || step) + (n && !step.startsWith('done_') ? ' ' + n : '') + (d ? '\n' + d : '')); });
     p.close(); toast(_('Loaded')); return true;
   } catch (e) {
     p.close(); const m = e.kind === 'auth_failed' ? _('Wrong username or password') : (e.message || String(e)); await message(_('Could not load the subscription') + '\n' + m); return false;

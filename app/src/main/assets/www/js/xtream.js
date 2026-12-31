@@ -46,10 +46,16 @@ export class XtreamClient {
     return `${this.server}/timeshift/${q(this.username)}/${q(this.password)}/${Math.max(1, minutes | 0)}/${st}/${id}.ts`;
   }
   async _req(url, extra) {
-    const r = await http(Object.assign({ url, ua: this.ua, timeout: 30000 }, extra || {}));
-    if (!r.ok) throw new XtreamError('network', r.error);
-    if (r.status >= 400) throw new XtreamError('http_' + r.status);
-    return r;
+    let err;
+    for (let attempt = 0; attempt < 3; attempt++) {          // transient network / server errors are retried
+      if (attempt) await new Promise((res) => setTimeout(res, 800 * attempt));
+      const r = await http(Object.assign({ url, ua: this.ua, timeout: 30000 }, extra || {}));
+      if (!r.ok) { err = new XtreamError('network', r.error); continue; }
+      if (r.status >= 500 || r.status === 429) { err = new XtreamError('http_' + r.status); continue; }
+      if (r.status >= 400) throw new XtreamError('http_' + r.status);
+      return r;
+    }
+    throw err;
   }
   async json(action, params) {
     const r = await this._req(this.apiUrl(action, params));
