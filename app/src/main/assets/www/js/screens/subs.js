@@ -32,7 +32,13 @@ async function addFromPhone() {
   window.onPhoneAdd = prev; phone.stop();
   if (!got) return null;
   const sub = { type: got.type, name: got.name || (got.type === 'xtream' ? 'IPTV' : 'M3U') };
-  if (got.type === 'xtream') { sub.server = normalizeServer(got.server); sub.user = got.user; sub.pass = got.pass; } else sub.url = got.url;
+  if (got.type === 'xtream') { sub.server = normalizeServer(got.server); sub.user = got.user; sub.pass = got.pass; }
+  else {
+    sub.url = (got.url || '').trim();
+    // a get.php link of an Xtream panel is loaded through the much faster Xtream API (same as the manual flow)
+    const m = /^(https?:\/\/[^/]+)\/get\.php\?(.*)$/.exec(sub.url);
+    if (m) { const q = new URLSearchParams(m[2]); if (q.get('username') && q.get('password')) { sub.type = 'xtream'; sub.server = m[1]; sub.user = q.get('username'); sub.pass = q.get('password'); delete sub.url; } }
+  }
   subs.add(sub); subs.setActive(sub.id);
   await loadWithProgress(sub);
   return sub;
