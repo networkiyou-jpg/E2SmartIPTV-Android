@@ -5,7 +5,7 @@ import { app } from '../app.js';
 import { db } from '../db.js';
 import { settings, favs, hist, hidden } from '../store.js';
 import { xtClient } from '../provider.js';
-import { loadingNotice, clearLoadingNotice, header, wireBack, initials } from './common.js';
+import { busyOn, loadingNotice, clearLoadingNotice, header, wireBack, initials } from './common.js';
 import { openPlayer } from './player.js';
 import { CategoriesScreen } from './categories.js';
 
@@ -32,6 +32,10 @@ export class VodScreen extends Screen {
     this.cats.layout(); this.grid.layout();
   }
   async load() {
+    const off = busyOn(this);
+    try { await this.load0(); } finally { off(); }
+  }
+  async load0() {
     const pid = app.sub.id, kind = this.kind; const hid = new Set(hidden.get(pid, kind));
     let cats = (await db.cats(pid, kind)).filter((c) => !hid.has(c.cat_id)); const counts = await db.counts(pid, kind); cats.forEach((c) => { c.count = counts[c.cat_id] || 0; });
     if (settings.get('hide_empty_categories')) cats = cats.filter((c) => c.count > 0);

@@ -40,3 +40,14 @@ export function loadingNotice(screen, reload) {
   return true;
 }
 export function clearLoadingNotice(screen) { if (screen._wait) { clearInterval(screen._wait); screen._wait = 0; } }
+
+/** Shows the polite waiting card while a screen prepares its lists (only if it takes longer than a moment). */
+export function busyOn(screen) {
+  const t = setTimeout(() => {
+    if (screen._busy || !screen.el) return;
+    const n = document.createElement('div'); n.className = 'waitn';
+    n.innerHTML = `<div class="wcard"><div class="spin"></div><h3>${esc(_('Please wait…'))}</h3><p>${esc(_('Your content is being loaded in the background. Don\'t worry — it will appear automatically in a few moments.'))}</p></div>`;
+    screen.el.appendChild(n); screen._busy = n;
+  }, 250);
+  return () => { clearTimeout(t); if (screen._busy) { screen._busy.remove(); screen._busy = null; } };
+}

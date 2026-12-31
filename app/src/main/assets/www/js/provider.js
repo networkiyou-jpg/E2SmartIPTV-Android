@@ -48,6 +48,7 @@ async function refreshSubInner(sub, progress) {
         }
       });
       await db.putItems(items);
+      { const cm = {}; items.forEach((it) => { cm[it.cat_id] = (cm[it.cat_id] || 0) + 1; }); db.setCounts(pid, kind, cm); }
       prog('done_' + kind, items.length);
     };
     await Promise.all(['live', 'movie', 'series'].map(doKind));
@@ -80,6 +81,7 @@ async function refreshSubInner(sub, progress) {
     }, (n) => prog('parse', n));
     await Promise.all(pending); await flush();
     await db.putItems(Array.from(shows.values()));
+    for (const kind of ['live', 'movie', 'series']) await db.countsSlow(pid, kind).then((m) => db.setCounts(pid, kind, m));
     for (const kind of ['live', 'movie', 'series']) await db.putCats(pid, kind, Array.from(catIds[kind].entries()).map(([name, cat_id]) => ({ cat_id, name })));
     deleteFile(r.file || name);
     sub.epgUrls = parser.epgUrls();

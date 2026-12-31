@@ -8,7 +8,7 @@ import { player } from '../native.js';
 import { listings, nowNext, loadXmltv } from '../epg.js';
 import { supportsCatchup, buildCatchupUrl } from '../catchup.js';
 import { xtClient } from '../provider.js';
-import { loadingNotice, clearLoadingNotice, header, wireBack, logoHtml } from './common.js';
+import { busyOn, loadingNotice, clearLoadingNotice, header, wireBack, logoHtml } from './common.js';
 import { openPlayer, PlayerScreen } from './player.js';
 import { CategoriesScreen } from './categories.js';
 
@@ -47,6 +47,10 @@ export class LiveScreen extends Screen {
     return `${logoHtml(ch)}<span class="num">${ch.num || ''}</span><span class="nm">${esc(ch.name)}</span>${ch.catchup ? '<span class="cnt">↺</span>' : ''}${fav ? '<span class="star">★</span>' : ''}`;
   }
   async load() {
+    const off = busyOn(this);
+    try { await this.load0(); } finally { off(); }
+  }
+  async load0() {
     const pid = app.sub.id; const hid = new Set(hidden.get(pid, 'live'));
     let cats = (await db.cats(pid, 'live')).filter((c) => !hid.has(c.cat_id)); const counts = await db.counts(pid, 'live');
     cats.forEach((c) => { c.count = counts[c.cat_id] || 0; });
