@@ -2,7 +2,7 @@ import { kv } from './native.js';
 import { _ } from './i18n.js';
 
 export const SPEC = {
-  language: 'ar', theme: 'dark', font_size: 'normal', transparency: 'on', show_logos: true, confirm_exit: true,
+  language: 'ar', theme: 'royal', font_size: 'normal', transparency: 'on', show_logos: true, confirm_exit: true,
   live_format: 'ts', user_agent: 'VLC/3.0.20 LibVLC/3.0.20', restore_previous: true, auto_fallback: true,
   audio_lang: 'ara', subtitle_lang: 'ara', translate_to: 'ar', os_apikey: '', os_user: '', os_pass: '',
   infobar_style: 'glass', infobar_timeout: 5, record_path: '', play_timeout: 20, auto_update: true,
@@ -10,6 +10,7 @@ export const SPEC = {
   hide_empty_categories: true, strict_ssl: false, resume_vod: true,
 };
 export const THEMES = {
+  royal: ['#f5b301', '#ffd36a', '#c9bb94', '#05070f'], ocean: ['#2f8cff', '#3fd2ff', '#9fb7d8', '#040b1c'],
   dark: ['#18a0fb', '#26d0ce', '#9fb2c8', '#0b1424'], blue: ['#3b82f6', '#60a5fa', '#a5b4d0', '#0a1530'],
   purple: ['#a855f7', '#d946ef', '#c4b0e0', '#150b26'], colorful: ['#f97316', '#22c55e', '#c0b0a0', '#10141f'],
   emerald: ['#10b981', '#34d399', '#a0c8b8', '#08201a'], crimson: ['#ef4444', '#f97316', '#d0a8a8', '#1c0a0e'],

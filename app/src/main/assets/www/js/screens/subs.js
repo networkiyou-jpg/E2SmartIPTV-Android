@@ -6,7 +6,7 @@ import { db } from '../db.js';
 import { refreshSub, xtClient } from '../provider.js';
 import { normalizeServer } from '../xtream.js';
 import { app } from '../app.js';
-import { header, wireBack } from './common.js';
+import { header, wireBack, DISCLAIMER } from './common.js';
 
 export async function loadWithProgress(sub) {
   const p = progress(_('Loading') + ' ' + sub.name);
@@ -45,7 +45,7 @@ export class SubsScreen extends Screen {
   draw() {
     const act = subs.active(); this.list = subs.list();
     this.el.innerHTML = header(_('Subscriptions')) + `<div class="form">${this.list.map((s) => `<div class="srow f" data-id="${s.id}"><span class="k">${act && act.id === s.id ? '● ' : ''}${esc(s.name)}</span><span class="v">${s.type === 'xtream' ? 'Xtream' : 'M3U'}${s.updated ? ' · ' + new Date(s.updated).toLocaleDateString() : ''}</span></div>`).join('')}
-      <div class="srow f" data-id="__add"><span class="k">＋ ${_('Add subscription')}</span></div></div>`;
+      <div class="srow f" data-id="__add"><span class="k">＋ ${_('Add subscription')}</span></div><div class="legal"><p>${esc(_(DISCLAIMER))}</p></div></div>`;
     wireBack(this, nav);
     this.el.querySelectorAll('[data-id]').forEach((n) => { n.onclick = () => this.pick(n.dataset.id); });
     setFocus(this.el, this.el.querySelector('[data-id]'));

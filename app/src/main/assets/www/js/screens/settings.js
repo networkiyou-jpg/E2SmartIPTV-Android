@@ -4,7 +4,7 @@ import { _, loadLang } from '../i18n.js';
 import { settings, SPEC, THEMES } from '../store.js';
 import { kv } from '../native.js';
 import { app } from '../app.js';
-import { header, wireBack } from './common.js';
+import { header, wireBack, DISCLAIMER } from './common.js';
 import { CategoriesScreen } from './categories.js';
 import { ActivationScreen } from './activation.js';
 
@@ -12,6 +12,7 @@ export function applyTheme() {
   const t = THEMES[settings.get('theme')] || THEMES.dark; const r = document.documentElement.style;
   r.setProperty('--accent', t[0]); r.setProperty('--accent2', t[1]); r.setProperty('--sub', t[2]); r.setProperty('--base', t[3]);
   r.setProperty('--fs', { small: 0.88, normal: 1, large: 1.18, xlarge: 1.35 }[settings.get('font_size')] || 1);
+  document.documentElement.dataset.theme = settings.get('theme');
   r.setProperty('--bg', `url(../img/bg_${settings.get('theme') in THEMES ? settings.get('theme') : 'dark'}.jpg)`);
   r.setProperty('--panel', settings.get('transparency') === 'on' ? 'rgba(255,255,255,.06)' : 'rgba(40,52,72,1)');
 }
@@ -75,8 +76,8 @@ export class SettingsScreen extends Screen {
 export class AboutScreen extends Screen {
   mount() {
     this.setFooter([['BACK', 'Back']]);
-    this.el.innerHTML = header(_('About')) + `<div class="form"><div class="big">E2Smart iptv</div><div class="kv"><b>${_('Version')}</b><span>${esc(app.version || '')}</span><b>${_('Developer')}</b><span>Mouad</span><b>Telegram</b><span>@Kingsharing1</span><b>${_('Platform')}</b><span>Android</span></div>
-      <p style="color:var(--sub);padding:10px 16px;line-height:1.6">${_('IPTV player for Xtream Codes and M3U subscriptions: live TV with EPG, catch-up, movies, series, favorites, recording and subtitles.')}</p></div>`;
+    this.el.innerHTML = header(_('About')) + `<div class="form"><div class="big">Mouad IPTV Player</div><div class="kv"><b>${_('Version')}</b><span>${esc(app.version || '')}</span><b>${_('Developer')}</b><span>Mouad</span><b>Telegram</b><span>@Kingsharing1</span><b>${_('Platform')}</b><span>Android</span></div>
+      <p style="color:var(--sub);padding:10px 16px;line-height:1.6">${_('IPTV player for Xtream Codes and M3U subscriptions: live TV with EPG, catch-up, movies, series, favorites, recording and subtitles.')}</p><div class="legal"><b>${_('Legal notice')}</b><p>${esc(_(DISCLAIMER))}</p></div></div>`;
     wireBack(this, nav);
   }
   key(k) { if (k === 'BACK') { nav.pop(); return true; } return false; }

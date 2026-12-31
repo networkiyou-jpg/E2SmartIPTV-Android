@@ -62,6 +62,26 @@ export const db = {
     const out = {}; cats.forEach((c, i) => { out[c.cat_id] = counts[i]; });
     return out;
   },
+  /** up to n random items that have a picture (for the home hero). */
+  async sample(pid, kinds, n) {
+    const d = await open(); const out = [];
+    for (const kind of kinds) {
+      const s = d.transaction('items').objectStore('items').index('bypk');
+      const total = await reqp(s.count(IDBKeyRange.only([pid, kind])));
+      if (!total) continue;
+      const start = Math.floor(Math.random() * Math.max(1, total - 150));
+      await new Promise((res) => {
+        let first = true, seen = 0;
+        const cur = s.openCursor(IDBKeyRange.only([pid, kind]));
+        cur.onsuccess = () => {
+          const c = cur.result; if (!c || out.length >= n || seen > 400) return res();
+          if (first && start > 0) { first = false; return c.advance(start); } first = false; seen++;
+          if (c.value.logo) out.push(c.value); c.continue();
+        };
+      });
+    }
+    return out.slice(0, n);
+  },
   async get(key) { const d = await open(); return reqp(d.transaction('items').objectStore('items').get(key)); },
   async getMany(keys) { const d = await open(); const s = d.transaction('items').objectStore('items'); return (await Promise.all(keys.map((k) => reqp(s.get(k))))).filter(Boolean); },
   async search(pid, kinds, text, limit) {

@@ -139,13 +139,13 @@ export function menu(title, options, selected) {
     sync();
   });
 }
-export function confirm(text, yes, no) {
+export function confirm(text, yes, no, focusYes) {
   return new Promise((resolve) => {
     const node = el(`<div class="dlg"><p>${esc(text)}</p><div class="btns"><button class="btn f">${esc(yes || _('Yes'))}</button><button class="btn f">${esc(no || _('No'))}</button></div></div>`);
     const [b1, b2] = node.querySelectorAll('button');
     const L = openLayer(node, (k) => { if (k === 'BACK') L.close(false); else focusKey(node, k); }, resolve);
     b1.onclick = () => L.close(true); b2.onclick = () => L.close(false);
-    setFocus(node, b2);
+    setFocus(node, focusYes ? b1 : b2);
   });
 }
 export function message(text) {

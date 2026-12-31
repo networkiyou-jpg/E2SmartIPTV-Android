@@ -13,6 +13,8 @@ import { VodScreen } from './screens/vod.js';
 import { favoritesScreen, historyScreen, searchScreen, CatchupScreen, RecordingsScreen } from './screens/lists.js';
 import { SettingsScreen, AboutScreen, applyTheme } from './screens/settings.js';
 import { openPlayer } from './screens/player.js';
+import { DISCLAIMER } from './screens/common.js';
+import { kv, exitApp } from './native.js';
 
 function open(id) {
   app.sub = subs.active();
@@ -48,6 +50,12 @@ async function boot() {
     return false;
   });
   window.addEventListener('contextmenu', (e) => e.preventDefault());
+  if (kv.get('terms_ok') !== '1') {
+    for (;;) {
+      if (await confirm(_('Legal notice') + '\n\n' + _(DISCLAIMER), _('I understand and agree'), _('Exit'), true)) { kv.set('terms_ok', '1'); break; }
+      exitApp(); await new Promise((r) => setTimeout(r, 1500));
+    }
+  }
   const gate = () => { if (nav.top() instanceof ActivationScreen) { nav.reset(new HomeScreen(open)); } };
   const home = new HomeScreen(open);
   if (app.license.configured && !app.license.allowed()) { nav.push(home); nav.push(new ActivationScreen(gate)); } else nav.push(home);
