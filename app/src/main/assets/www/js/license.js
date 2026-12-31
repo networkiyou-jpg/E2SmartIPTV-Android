@@ -51,10 +51,11 @@ export class LicenseManager {
   constructor(cfg) {
     this.url = String(cfg.SERVER_URL || '').replace(/\/+$/, '');
     this.apiStyle = cfg.API_STYLE || 'php';
+    this.pem = String(cfg.PUBLIC_KEY_PEM || '').trim();
     this.nStr = String(cfg.PUBLIC_KEY_N || '0'); this.eStr = String(cfg.PUBLIC_KEY_E || '65537');
     this.key = null; this.doc = null; this.payload = null; this.maxSeen = 0; this.maxLocal = 0; this.lastCheck = 0; this.lastError = ''; this.invalidToken = false; this.checking = false;
   }
-  get configured() { return !!(this.url && this.nStr && this.nStr !== '0'); }
+  get configured() { return !!(this.url && ((this.nStr && this.nStr !== '0') || this.pem)); }
   async init() {
     const di = deviceInfo();
     this.model = String(di.model || 'Android').slice(0, 40);
@@ -67,7 +68,8 @@ export class LicenseManager {
     this.identity = id;
     if (this.configured) {
       try {
-        const nb = BigInt(this.nStr.startsWith('0x') ? this.nStr : this.nStr), eb = BigInt(this.eStr);
+        let nb, eb;
+        if (this.pem) { const k = parsePem(this.pem); nb = k.n; eb = k.e; } else { nb = BigInt(this.nStr), eb = BigInt(this.eStr); }
         this.key = await crypto.subtle.importKey('jwk', { kty: 'RSA', n: bigToB64Url(nb), e: bigToB64Url(eb), alg: 'RS256', ext: true }, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
       } catch (e) { this.key = null; }
     }
@@ -159,6 +161,23 @@ export function displayState(st) {
   if (st.kind === 'unregistered' && st.error === 'network') return 'SERVER UNAVAILABLE';
   return DISPLAY[st.kind] || 'ACTIVATION REQUIRED';
 }
+/** Reads n and e from a PEM public key (SPKI "BEGIN PUBLIC KEY" or PKCS#1 "BEGIN RSA PUBLIC KEY"). */
+function parsePem(pem) {
+  const b64 = String(pem).replace(/-----[^-]+-----/g, '').replace(/\s+/g, '');
+  const buf = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+  const tlv = (pos) => {
+    const tag = buf[pos]; let len = buf[pos + 1], hdr = 2;
+    if (len & 0x80) { const nb = len & 0x7f; len = 0; for (let i = 0; i < nb; i++) len = len * 256 + buf[pos + 2 + i]; hdr = 2 + nb; }
+    return { tag, start: pos + hdr, end: pos + hdr + len };
+  };
+  const big = (t) => { let v = 0n; for (let i = t.start; i < t.end; i++) v = (v << 8n) | BigInt(buf[i]); return v; };
+  const pkcs1 = (pos) => { const seq = tlv(pos); const a = tlv(seq.start); const b = tlv(a.end); return { n: big(a), e: big(b) }; };
+  const top = tlv(0); const first = tlv(top.start);
+  if (first.tag === 0x02) return pkcs1(0);                       // PKCS#1
+  const bits = tlv(first.end);                                    // SPKI: AlgorithmIdentifier, BIT STRING
+  return pkcs1(bits.start + 1);
+}
+
 export async function loadLicense() {
   let cfg = {};
   try { cfg = await (await fetch('license_config.json')).json(); } catch (e) { cfg = {}; }
