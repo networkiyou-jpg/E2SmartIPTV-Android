@@ -46,6 +46,15 @@ export class VodScreen extends Screen {
   }
   async openCat(c) {
     if (!c) return; const pid = app.sub.id; let items;
+    if ((c.cat_id === '__all' || (c.count || 0) > 1500) && this.sort === 'default' || ((c.cat_id === '__all' || (c.count || 0) > 1500) && !this.sort)) {
+      const hid0 = new Set(hidden.get(pid, this.kind)); const cid = c.cat_id === '__all' ? null : c.cat_id;
+      const first = (await db.itemsFirst(pid, this.kind, cid, 120)).filter((x) => !hid0.has(x.cat_id));
+      this.items = first; this.cur = c; this.grid.setItems(first);
+      this.el.querySelector('.cn').textContent = c.name; this.el.querySelector('.cc').textContent = c.count != null ? c.count : first.length;
+      const full = (await db.items(pid, this.kind, cid)).filter((x) => !hid0.has(x.cat_id) && x.kind === this.kind);
+      if (this.cur !== c) return;
+      this.items = full; this.grid.setItems(full, true); this.el.querySelector('.cc').textContent = full.length; return;
+    }
     if (c.cat_id === '__all') { const hid = new Set(hidden.get(pid, this.kind)); items = (await db.items(pid, this.kind)).filter((x) => !hid.has(x.cat_id)); }
     else if (c.cat_id === '__fav') items = await db.getMany(favs.keys('default'));
     else if (c.cat_id === '__recent') items = await db.getMany(hist.list(this.kind).map((h) => h.key));

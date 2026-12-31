@@ -52,6 +52,23 @@ export const db = {
       await done(tx);
     }
   },
+  /** first n items (in key order) of a category / of a kind — lets big lists show up immediately. */
+  async itemsFirst(pid, kind, catId, n) {
+    const d = await open(); const s = d.transaction('items').objectStore('items').index('bypkc');
+    return reqp(s.getAll(catId == null ? KR(pid, kind) : IDBKeyRange.only([pid, kind, String(catId)]), n));
+  },
+  /** after a soft refresh: drop items that the server no longer lists. */
+  async deleteMissing(pid, seen) {
+    const d = await open();
+    for (const kind of ['live', 'movie', 'series']) {
+      const tx = d.transaction('items', 'readwrite'); const s = tx.objectStore('items');
+      await new Promise((res) => {
+        const cur = s.index('bypkc').openKeyCursor(KR(pid, kind));
+        cur.onsuccess = () => { const c = cur.result; if (!c) return res(); if (!seen.has(c.primaryKey)) s.delete(c.primaryKey); c.continue(); };
+      });
+      await done(tx);
+    }
+  },
   async cats(pid, kind) {
     const d = await open();
     const all = await reqp(d.transaction('cats').objectStore('cats').index('bypk').getAll(IDBKeyRange.only([pid, kind])));

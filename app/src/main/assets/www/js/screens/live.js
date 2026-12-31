@@ -67,7 +67,18 @@ export class LiveScreen extends Screen {
   async openCat(c) {
     if (!c) return;
     const pid = app.sub.id; let items;
-    if (c.cat_id === '__all') { const hid = new Set(hidden.get(pid, 'live')); items = (await db.items(pid, 'live')).filter((x) => !hid.has(x.cat_id)); }
+    const hid = new Set(hidden.get(pid, 'live'));
+    const big = !c.fav && (c.cat_id === '__all' || (c.count || 0) > 1500) && !['name', 'number'].includes(settings.get('channel_sort'));
+    if (big) {   // show the first screenful at once, complete the list right after
+      const first = (await db.itemsFirst(pid, 'live', c.cat_id === '__all' ? null : c.cat_id, 200)).filter((x) => !hid.has(x.cat_id));
+      this.cur = c; this.chans = first; this.list.setItems(first);
+      this.el.querySelector('.cn').textContent = c.name; this.el.querySelector('.cc').textContent = c.count != null ? c.count : first.length;
+      const full = (await db.items(pid, 'live', c.cat_id === '__all' ? null : c.cat_id)).filter((x) => !hid.has(x.cat_id));
+      if (this.cur !== c) return;
+      const at = this.list.idx || 0; this.chans = full; this.list.setItems(full, true); this.list.idx = Math.min(at, full.length - 1); this.list.layout();
+      this.el.querySelector('.cc').textContent = full.length; return;
+    }
+    if (c.cat_id === '__all') { items = (await db.items(pid, 'live')).filter((x) => !hid.has(x.cat_id)); }
     else if (c.fav) items = await db.getMany(favs.keys(c.fav)); else items = await db.items(pid, 'live', c.cat_id);
     const sort = settings.get('channel_sort');
     if (sort === 'name') items.sort((a, b) => a.name.localeCompare(b.name)); else if (sort === 'number') items.sort((a, b) => (a.num || 1e9) - (b.num || 1e9));

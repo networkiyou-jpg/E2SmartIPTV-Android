@@ -2,6 +2,7 @@ import { nav, setDispatcher, topLayer, layerKey, hasLayer, toast, confirm } from
 import { $ } from './util.js';
 import { loadLang, _ } from './i18n.js';
 import { settings, subs } from './store.js';
+import { refreshSub } from './provider.js';
 import { deviceInfo } from './native.js';
 import { app } from './app.js';
 import { loadLicense } from './license.js';
@@ -46,6 +47,13 @@ async function boot() {
   app.sub = subs.active();
   app.license = await loadLicense();
   startWatch();
+  // daily silent refresh of an Xtream subscription: the old content stays visible meanwhile
+  try {
+    const sub = subs.active();
+    if (sub && sub.type === 'xtream' && sub.updated && Date.now() - sub.updated > 24 * 3600 * 1000 && navigator.onLine) {
+      setTimeout(() => { refreshSub(sub, null, { soft: true }).catch(() => {}); }, 15000);
+    }
+  } catch (e) { /* ignore */ }
   setDispatcher((k, rep) => {
     if (hasLayer()) return layerKey(k);
     const s = nav.top(); if (!s) return false;

@@ -11,19 +11,21 @@ export function xtClient(sub) { return new XtreamClient(sub.server, sub.user, su
 /** Shared state so screens can tell the user that content is still being fetched. */
 export const loading = { active: 0, step: '' };
 
-export async function refreshSub(sub, progress) {
+/** opts.soft: keep the old content visible while refreshing (used by the daily background refresh). */
+export async function refreshSub(sub, progress, opts) {
   loading.active++;
-  try { return await refreshSubInner(sub, (st, n) => { loading.step = st; if (progress) progress(st, n); }); } finally { loading.active--; }
+  try { return await refreshSubInner(sub, (st, n) => { loading.step = st; if (progress) progress(st, n); }, opts || {}); } finally { loading.active--; }
 }
 
-async function refreshSubInner(sub, progress) {
+async function refreshSubInner(sub, progress, opts) {
   const prog = progress || (() => {});
   const pid = sub.id;
   if (sub.type === 'xtream') {
     const xt = xtClient(sub);
     prog('auth'); const auth = await xt.authenticate();
     sub.account = { status: auth.user_info.status, exp: auth.user_info.exp_date, max: auth.user_info.max_connections };
-    await db.clearProvider(pid);
+    const soft = !!opts.soft; const seen = new Set();
+    if (!soft) await db.clearProvider(pid);
     const fmt = settings.get('live_format');
     // the three catalogues download and are written to the database in parallel
     const doKind = async (kind) => {
@@ -47,11 +49,13 @@ async function refreshSubInner(sub, progress) {
           items.push({ key: `${pid}|s:${s.series_id}`, pid, kind, cat_id: catId, ord: i, name: s.name || '?', logo: s.cover || '', sid: String(s.series_id), plot: s.plot || '', rating: s.rating || '', added: s.last_modified || '' });
         }
       });
+      if (soft) items.forEach((it) => seen.add(it.key));
       await db.putItems(items);
       { const cm = {}; items.forEach((it) => { cm[it.cat_id] = (cm[it.cat_id] || 0) + 1; }); db.setCounts(pid, kind, cm); }
       prog('done_' + kind, items.length);
     };
     await Promise.all(['live', 'movie', 'series'].map(doKind));
+    if (soft) await db.deleteMissing(pid, seen);
   } else {
     prog('download');
     const name = 'pl_' + pid + '.m3u';
