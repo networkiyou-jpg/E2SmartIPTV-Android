@@ -22,6 +22,11 @@ import androidx.media3.common.VideoSize;
 import androidx.media3.datasource.DefaultHttpDataSource;
 import androidx.media3.exoplayer.DefaultRenderersFactory;
 import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.exoplayer.Renderer;
+import androidx.media3.exoplayer.mediacodec.MediaCodecInfo;
+import androidx.media3.exoplayer.mediacodec.MediaCodecSelector;
+import androidx.media3.exoplayer.mediacodec.MediaCodecUtil;
+import androidx.media3.exoplayer.video.VideoRendererEventListener;
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
 import androidx.media3.ui.AspectRatioFrameLayout;
 import androidx.media3.ui.PlayerView;
@@ -29,7 +34,11 @@ import androidx.media3.ui.PlayerView;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Iterator;
 import java.util.Map;
 
@@ -95,7 +104,7 @@ final class PlayerHost {
             }
             http.setDefaultRequestProperties(m);
         }
-        DefaultRenderersFactory rf = new DefaultRenderersFactory(ctx).setEnableDecoderFallback(true);
+        DefaultRenderersFactory rf = new SoftFirstFactory(ctx, softFirst);
         player = new ExoPlayer.Builder(ctx, rf)
                 .setMediaSourceFactory(new DefaultMediaSourceFactory(http))
                 .build();
@@ -123,6 +132,16 @@ final class PlayerHost {
 
             @Override
             public void onPlayerError(PlaybackException error) {
+                int c = error.errorCode;
+                boolean codec = c == PlaybackException.ERROR_CODE_DECODING_FAILED || c == PlaybackException.ERROR_CODE_DECODER_INIT_FAILED
+                        || c == PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES
+                        || String.valueOf(error.getMessage()).contains("MediaCodec");
+                if (codec && !retried && lastReq != null) {
+                    // the hardware decoder crashed (typical for 4K HEVC 10-bit): retry once with the software decoder first
+                    retried = true; softFirst = true;
+                    main.post(new Runnable() { public void run() { try { load(lastReq); } catch (Exception ignored) { } } });
+                    return;
+                }
                 try {
                     JSONObject o = new JSONObject();
                     o.put("ev", "error");
@@ -155,8 +174,40 @@ final class PlayerHost {
         view.setPlayer(player);
     }
 
+    private boolean softFirst, retried;
+    private JSONObject lastReq;
+    private String lastUrl = "";
+
+    /** Video decoders: software ones first when the hardware decoder failed on this stream. */
+    private static final class SoftFirstFactory extends DefaultRenderersFactory {
+        private final boolean soft;
+        SoftFirstFactory(Context c, boolean soft) { super(c); this.soft = soft; setEnableDecoderFallback(true); }
+
+        @Override
+        protected void buildVideoRenderers(Context context, int extMode, MediaCodecSelector sel, boolean fallback, Handler handler,
+                                           VideoRendererEventListener listener, long joinMs, ArrayList<Renderer> out) {
+            MediaCodecSelector use = sel;
+            if (soft) {
+                final MediaCodecSelector base = sel;
+                use = new MediaCodecSelector() {
+                    @Override
+                    public List<MediaCodecInfo> getDecoderInfos(String mime, boolean secure, boolean tunneling) throws MediaCodecUtil.DecoderQueryException {
+                        List<MediaCodecInfo> l = new ArrayList<MediaCodecInfo>(base.getDecoderInfos(mime, secure, tunneling));
+                        Collections.sort(l, new Comparator<MediaCodecInfo>() {
+                            public int compare(MediaCodecInfo a, MediaCodecInfo b) { return Boolean.compare(!a.softwareOnly, !b.softwareOnly); }
+                        });
+                        return l;
+                    }
+                };
+            }
+            super.buildVideoRenderers(context, extMode, use, fallback, handler, listener, joinMs, out);
+        }
+    }
+
     void load(JSONObject req) throws Exception {
         String url = req.getString("url");
+        if (!url.equals(lastUrl)) { lastUrl = url; softFirst = false; retried = false; }
+        lastReq = req;
         ensurePlayer(req.optString("ua", ""), req.optJSONObject("headers"), req.optBoolean("insecure", false));
         view.setVisibility(View.VISIBLE);
         player.setMediaItem(MediaItem.fromUri(url), Math.max(0L, req.optLong("startMs", 0)));
