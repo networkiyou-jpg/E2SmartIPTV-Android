@@ -1,3 +1,4 @@
+import { loading } from '../provider.js';
 import { esc } from '../util.js';
 import { _ } from '../i18n.js';
 export const BRAND = 'E2Smart iptv';
@@ -24,3 +25,18 @@ export const initials = (n) => esc(String(n || '?').trim().slice(0, 2).toUpperCa
 export const logoHtml = (it, cls) => (it.logo ? `<img class="lg" src="${esc(it.logo)}" loading="lazy" onerror="this.outerHTML='<div class=lg>${initials(it.name)}</div>'">` : `<div class="lg">${initials(it.name)}</div>`);
 
 export const DISCLAIMER = "This application is a media player only. We do not provide, sell or distribute any subscriptions, channels or content. You are solely responsible for the content you play and for the legality of your subscriptions; any unlawful use is entirely the user's responsibility.";
+
+/** Polite notice while the catalogue is still downloading; reloads the screen by itself when it is done. */
+export function loadingNotice(screen, reload) {
+  if (!loading.active || screen._wait) return !!screen._wait;
+  const n = document.createElement('div');
+  n.className = 'waitn';
+  n.innerHTML = `<div class="wcard"><div class="spin"></div><h3>${esc(_('Please wait…'))}</h3><p>${esc(_('Your content is being loaded in the background. Don\'t worry — it will appear automatically in a few moments.'))}</p></div>`;
+  screen.el.appendChild(n);
+  screen._wait = setInterval(() => {
+    if (loading.active) return;
+    clearInterval(screen._wait); screen._wait = 0; n.remove(); reload();
+  }, 1200);
+  return true;
+}
+export function clearLoadingNotice(screen) { if (screen._wait) { clearInterval(screen._wait); screen._wait = 0; } }

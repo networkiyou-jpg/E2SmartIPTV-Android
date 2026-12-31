@@ -331,3 +331,10 @@ html[dir=rtl] .screen3d{transform:rotateY(24deg) rotateX(3deg);transform-origin:
 #goalbar{position:fixed;top:10px;left:50%;transform:translate(-50%,-140%);z-index:99999;background:linear-gradient(90deg,#14532d,#16a34a);color:#fff;font-weight:700;padding:12px 26px;border-radius:999px;box-shadow:0 8px 30px rgba(0,0,0,.6);transition:transform .35s;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #goalbar.on{transform:translate(-50%,0)}
 @media (max-width:900px){.mrow{grid-template-columns:1fr 84px 1fr;padding:8px}.mt{font-size:.9em}.mt img,.mt i{width:24px;height:24px}}
+
+/* loading notice */
+.waitn{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;background:rgba(3,5,12,.82);backdrop-filter:blur(4px)}
+.wcard{max-width:min(560px,86vw);text-align:center;padding:28px 34px;border-radius:24px;border:1px solid var(--edge);background:var(--glass);box-shadow:0 0 40px color-mix(in srgb,var(--accent) 30%,transparent)}
+.wcard h3{margin:14px 0 6px;color:var(--accent2);font-size:1.4em}.wcard p{margin:0;line-height:1.7;color:var(--sub)}
+.spin{width:54px;height:54px;margin:0 auto;border-radius:50%;border:5px solid rgba(255,255,255,.15);border-top-color:var(--accent2);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}

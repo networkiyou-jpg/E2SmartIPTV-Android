@@ -5,11 +5,13 @@ import { app } from '../app.js';
 import { db } from '../db.js';
 import { settings, favs, hist, hidden } from '../store.js';
 import { xtClient } from '../provider.js';
-import { header, wireBack, initials } from './common.js';
+import { loadingNotice, clearLoadingNotice, header, wireBack, initials } from './common.js';
 import { openPlayer } from './player.js';
 import { CategoriesScreen } from './categories.js';
 
 const poster = (it) => `<div class="card"><div class="poster" style="${it.logo ? `background-image:url('${esc(it.logo)}')` : ''}">${it.logo ? '' : initials(it.name)}</div>${it.rating && +it.rating ? `<span class="rt">★ ${esc(String(it.rating).slice(0, 3))}</span>` : ''}<div class="cap">${esc(it.name)}</div></div>`;
+
+const total0 = (l) => (l[0] && l[0].count) || 0;
 
 export class VodScreen extends Screen {
   constructor(kind) { super(); this.kind = kind; this.pane = 1; }
@@ -22,7 +24,7 @@ export class VodScreen extends Screen {
     this.cats.setActive(true); this.load();
     this.onResize = () => { document.body.classList.toggle('single', window.innerWidth < 700); this.applyLayout(); }; window.addEventListener('resize', this.onResize);
   }
-  destroy() { window.removeEventListener('resize', this.onResize); this.cats.destroy(); this.grid.destroy(); }
+  destroy() { clearLoadingNotice(this); window.removeEventListener('resize', this.onResize); this.cats.destroy(); this.grid.destroy(); }
   show() { this.applyLayout(); if (this.grid) this.grid.refresh(); }
   applyLayout() {
     const n = window.innerWidth < 700, p1 = this.el.querySelector('.p1'), p2 = this.el.querySelector('.p2');
@@ -35,6 +37,7 @@ export class VodScreen extends Screen {
     if (settings.get('hide_empty_categories')) cats = cats.filter((c) => c.count > 0);
     this.catList = [{ cat_id: '__all', name: _('All'), count: cats.reduce((a, c) => a + c.count, 0) }, { cat_id: '__fav', name: '★ ' + _('Favorites') }, { cat_id: '__recent', name: '🕘 ' + _('Recently watched') }, ...cats];
     this.cats.setItems(this.catList); this.applyLayout();
+    if (!total0(this.catList) && loadingNotice(this, () => this.load())) return;
     await this.openCat(this.catList[Math.min(3, this.catList.length - 1)]);
   }
   async openCat(c) {

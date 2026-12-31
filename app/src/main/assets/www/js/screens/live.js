@@ -8,9 +8,11 @@ import { player } from '../native.js';
 import { listings, nowNext, loadXmltv } from '../epg.js';
 import { supportsCatchup, buildCatchupUrl } from '../catchup.js';
 import { xtClient } from '../provider.js';
-import { header, wireBack, logoHtml } from './common.js';
+import { loadingNotice, clearLoadingNotice, header, wireBack, logoHtml } from './common.js';
 import { openPlayer, PlayerScreen } from './player.js';
 import { CategoriesScreen } from './categories.js';
+
+const total0 = (l) => (l[0] && l[0].count) || 0;
 
 export class LiveScreen extends Screen {
   constructor(opts) { super(); this.transparent = true; this.opts = opts || {}; this.pane = 1; this.catIdx = 0; this.chans = []; }
@@ -28,7 +30,7 @@ export class LiveScreen extends Screen {
     this.load();
     this.onResize = () => { this.applyLayout(); }; window.addEventListener('resize', this.onResize);
   }
-  destroy() { window.removeEventListener('resize', this.onResize); this.cats.destroy(); this.list.destroy(); player.stop(); player.rect(0, 0, 0, 0); }
+  destroy() { clearLoadingNotice(this); window.removeEventListener('resize', this.onResize); this.cats.destroy(); this.list.destroy(); player.stop(); player.rect(0, 0, 0, 0); }
   narrow() { return window.innerWidth < 700; }
   applyLayout() {
     const n = this.narrow(); document.body.classList.toggle('single', n);
@@ -54,6 +56,7 @@ export class LiveScreen extends Screen {
     this.catList = [{ cat_id: '__all', name: _('All channels'), count: total }, ...fl, ...cats];
     this.cats.setItems(this.catList);
     this.cats.setActive(true);
+    if (!total0(this.catList) && loadingNotice(this, () => this.load())) return;
     await this.openCat(this.catList[this.opts.startFav ? 1 : (this.catList.length > 1 + fl.length ? 1 + fl.length : 0)]);
     loadXmltv(app.sub).catch(() => {});
   }

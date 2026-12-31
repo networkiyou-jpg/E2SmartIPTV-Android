@@ -8,7 +8,15 @@ import { crc32 } from './util.js';
 
 export function xtClient(sub) { return new XtreamClient(sub.server, sub.user, sub.pass, settings.get('user_agent')); }
 
+/** Shared state so screens can tell the user that content is still being fetched. */
+export const loading = { active: 0, step: '' };
+
 export async function refreshSub(sub, progress) {
+  loading.active++;
+  try { return await refreshSubInner(sub, (st, n) => { loading.step = st; if (progress) progress(st, n); }); } finally { loading.active--; }
+}
+
+async function refreshSubInner(sub, progress) {
   const prog = progress || (() => {});
   const pid = sub.id;
   if (sub.type === 'xtream') {
