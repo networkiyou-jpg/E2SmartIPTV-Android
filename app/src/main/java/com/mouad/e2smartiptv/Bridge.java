@@ -360,4 +360,27 @@ final class Bridge {
     public double freeBytes() {
         return recDir().getUsableSpace();
     }
+
+    // ---- add a subscription from the phone ---------------------------------------
+    private PhoneServer phone;
+
+    @JavascriptInterface
+    public String phoneStart(String lang) {
+        try {
+            if (phone == null) {
+                phone = new PhoneServer(new PhoneServer.Listener() {
+                    public void onAdd(JSONObject sub) { js("window.onPhoneAdd && window.onPhoneAdd(" + sub.toString() + ")"); }
+                });
+            }
+            String url = phone.start(lang);
+            return new JSONObject().put("ok", true).put("url", url).put("pin", phone.pin).toString();
+        } catch (Exception e) {
+            try { return new JSONObject().put("ok", false).put("error", String.valueOf(e.getMessage())).toString(); } catch (Exception x) { return "{}"; }
+        }
+    }
+
+    @JavascriptInterface
+    public void phoneStop() {
+        if (phone != null) phone.stop();
+    }
 }

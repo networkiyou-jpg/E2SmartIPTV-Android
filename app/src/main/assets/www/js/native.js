@@ -42,6 +42,13 @@ export function deviceInfo() {
 }
 export const toast = (m) => { if (A) A.toast(m); };
 export const keepAwake = (on) => { if (A) A.keepAwake(on); };
+export const phone = {
+  start(lang) {
+    if (A) { try { return JSON.parse(A.phoneStart(lang)); } catch (e) { return { ok: false, error: String(e) }; } }
+    return { ok: true, url: 'http://192.168.1.10:8088', pin: '1234' };
+  },
+  stop() { if (A) A.phoneStop(); },
+};
 export const exitApp = () => { if (A) A.exit(); };
 
 // ---- HTTP ---------------------------------------------------------------------

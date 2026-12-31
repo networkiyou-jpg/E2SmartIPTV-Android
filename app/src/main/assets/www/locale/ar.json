@@ -769,5 +769,10 @@
 "Server": "الخادم",
 "User": "المستخدم",
 "Premium": "مميز",
-"Offline": "غير متصل"
+"Offline": "غير متصل",
+"From my phone (same Wi‑Fi)": "من الهاتف (نفس شبكة Wi‑Fi)",
+"Add from phone": "إضافة من الهاتف",
+"Connect your phone to the same Wi‑Fi and open this address:": "صِل هاتفك بنفس شبكة Wi‑Fi وافتح هذا العنوان في المتصفح:",
+"PIN": "الرمز",
+"Could not start": "تعذّر التشغيل"
 }

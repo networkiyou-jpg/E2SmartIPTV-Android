@@ -295,3 +295,21 @@ html[dir=rtl] .screen3d{transform:rotateY(24deg) rotateX(3deg);transform-origin:
 .legal b{color:var(--accent2)}.legal p{margin:4px 0 0}
 .mp{min-height:clamp(38px,5.7vh,64px)}.menu2{gap:clamp(4px,.8vh,10px)}
 .dlg p{white-space:pre-line}
+
+/* phone-add dialog */
+.dlg.phone{text-align:center;min-width:min(560px,86vw)}.purl{direction:ltr;font-size:1.7em;font-weight:800;color:var(--accent2);margin:10px 0;word-break:break-all}.ppin{font-size:1.6em;letter-spacing:.2em;color:var(--accent2)}
+
+/* ===== TV-size fit (960x540 dp and smaller): nothing may leave the screen ===== */
+@media (max-width:1100px){
+  .hdr{padding:6px 16px;gap:10px}.home-hdr{padding:8px 16px 4px}
+  .pill{padding:5px 14px;gap:10px;max-width:100%}.pill .pi small{display:none}.pill .pi svg{width:20px;height:20px}.pill .tm{font-size:1.1em!important}.pill .sep{height:22px}.hdr .pill b{font-size:.9em}
+  .brand.big svg{width:44px;height:44px}.brand.big .bt b{font-size:1.5em}.brand.big .bt small{display:none}
+  .qb{width:36px;height:36px}.qb svg{width:18px;height:18px}.quick{gap:6px}
+  .stage{grid-template-columns:minmax(210px,33%) 1fr;gap:14px;padding:4px 16px 6px}
+  .hero-main{grid-template-columns:1fr}.hero-main .tv{display:none}
+  .iptv{font-size:clamp(56px,11vw,120px)}.tag{font-size:clamp(18px,2.6vw,34px)}
+  .mp{min-height:36px;padding:0 14px;font-size:.95em;gap:10px;border-radius:16px;white-space:nowrap;overflow:hidden}.mp .ml{overflow:hidden;text-overflow:ellipsis}.mp .mi2 svg{width:22px;height:22px}.menu2{gap:4px}
+  .st{padding:6px;border-radius:16px}.st .si svg{width:24px}.st b{font-size:1.2em}
+  .status2{padding:6px 16px;gap:12px;font-size:.78em}.status2 .sx svg{width:20px;height:20px}.status2 .dot{width:12px;height:12px}.status2 .pw{font-size:1.5em}
+}
+@media (max-height:600px){.logo-iptv{padding-top:1vh}.tag{padding-bottom:.1em}.swoosh{height:5vh}}

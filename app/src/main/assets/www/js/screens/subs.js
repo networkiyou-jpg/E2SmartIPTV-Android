@@ -1,11 +1,12 @@
-import { Screen, nav, menu, prompt, toast, confirm, message, progress, focusKey, setFocus } from '../ui.js';
+import { Screen, nav, menu, prompt, toast, confirm, message, progress, focusKey, setFocus, waitBox } from '../ui.js';
 import { esc } from '../util.js';
 import { _ } from '../i18n.js';
-import { subs } from '../store.js';
+import { subs, settings } from '../store.js';
 import { db } from '../db.js';
 import { refreshSub, xtClient } from '../provider.js';
 import { normalizeServer } from '../xtream.js';
 import { app } from '../app.js';
+import { phone } from '../native.js';
 import { header, wireBack, DISCLAIMER } from './common.js';
 
 export async function loadWithProgress(sub) {
@@ -18,9 +19,28 @@ export async function loadWithProgress(sub) {
     p.close(); const m = e.kind === 'auth_failed' ? _('Wrong username or password') : (e.message || String(e)); await message(_('Could not load the subscription') + '\n' + m); return false;
   }
 }
+/** The phone opens a page on the local network and sends the subscription to the TV. */
+async function addFromPhone() {
+  const r = phone.start(settings.get('language') === 'ar' ? 'ar' : 'en');
+  if (!r.ok) { await message(_('Could not start') + '\n' + (r.error || '')); return null; }
+  let got = null; let L;
+  const prev = window.onPhoneAdd;
+  await new Promise((resolve) => {
+    window.onPhoneAdd = (x) => { got = x; if (L) L.close(); resolve(); };
+    L = waitBox(_('Add from phone'), `<p>${esc(_('Connect your phone to the same Wi‑Fi and open this address:'))}</p><div class="purl">${esc(r.url)}</div><p>${esc(_('PIN'))}: <b class="ppin">${esc(r.pin)}</b></p>`, resolve);
+  });
+  window.onPhoneAdd = prev; phone.stop();
+  if (!got) return null;
+  const sub = { type: got.type, name: got.name || (got.type === 'xtream' ? 'IPTV' : 'M3U') };
+  if (got.type === 'xtream') { sub.server = normalizeServer(got.server); sub.user = got.user; sub.pass = got.pass; } else sub.url = got.url;
+  subs.add(sub); subs.setActive(sub.id);
+  await loadWithProgress(sub);
+  return sub;
+}
 export async function addSubscription() {
-  const t = await menu(_('Add subscription'), [{ label: _('Xtream Codes (server + user + password)'), value: 'xt' }, { label: _('M3U link'), value: 'm3u' }]);
+  const t = await menu(_('Add subscription'), [{ label: _('Xtream Codes (server + user + password)'), value: 'xt' }, { label: _('M3U link'), value: 'm3u' }, { label: _('From my phone (same Wi‑Fi)'), value: 'phone' }]);
   if (!t) return null;
+  if (t === 'phone') return addFromPhone();
   const name = await prompt(_('Name'), t === 'xt' ? 'IPTV' : 'M3U'); if (name == null) return null;
   let sub;
   if (t === 'xt') {

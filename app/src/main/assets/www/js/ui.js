@@ -183,6 +183,15 @@ export function progress(title, onCancel) {
   return P;
 }
 
+/** Dialog with custom HTML and a Cancel button; onCancel is called when it is dismissed by the user. */
+export function waitBox(title, html, onCancel) {
+  const node = el(`<div class="dlg phone"><h3>${esc(title)}</h3><div class="pbody">${html}</div><div class="btns"><button class="btn f">${esc(_('Cancel'))}</button></div></div>`);
+  const L = openLayer(node, (k) => { if (k === 'BACK' || k === 'OK') { L.close(); if (onCancel) onCancel(); } }, null);
+  node.querySelector('button').onclick = () => { L.close(); if (onCancel) onCancel(); };
+  setFocus(node, node.querySelector('button'));
+  return L;
+}
+
 // ---------- virtual list / grid ----------
 export class VList {
   /** opts: {host, rowH, cellW, render(item,i)->html, onActivate, onFocus, cls} ; cellW => grid */
