@@ -49,6 +49,7 @@ export const phone = {
   },
   stop() { if (A) A.phoneStop(); },
 };
+export const notify = (title, text) => { if (A) A.notify(title, text); };
 export const exitApp = () => { if (A) A.exit(); };
 
 // ---- HTTP ---------------------------------------------------------------------

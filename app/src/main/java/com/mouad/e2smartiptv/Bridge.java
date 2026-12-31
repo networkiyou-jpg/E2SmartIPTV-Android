@@ -383,4 +383,28 @@ final class Bridge {
     public void phoneStop() {
         if (phone != null) phone.stop();
     }
+
+    // ---- system notification (goal alerts) ---------------------------------------
+    private int notifId = 100;
+
+    @JavascriptInterface
+    public void notify(String title, String text) {
+        try {
+            android.app.NotificationManager nm = (android.app.NotificationManager) act.getSystemService(Context.NOTIFICATION_SERVICE);
+            android.app.Notification.Builder b;
+            if (Build.VERSION.SDK_INT >= 26) {
+                android.app.NotificationChannel ch = new android.app.NotificationChannel("goals", "Goal alerts", android.app.NotificationManager.IMPORTANCE_HIGH);
+                nm.createNotificationChannel(ch);
+                b = new android.app.Notification.Builder(act, "goals");
+            } else {
+                b = new android.app.Notification.Builder(act);
+            }
+            android.app.PendingIntent pi = android.app.PendingIntent.getActivity(act, 0,
+                    new android.content.Intent(act, act.getClass()).addFlags(android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                    android.app.PendingIntent.FLAG_IMMUTABLE);
+            b.setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle(title).setContentText(text)
+                    .setAutoCancel(true).setContentIntent(pi);
+            nm.notify(notifId++, b.build());
+        } catch (Exception ignored) { }
+    }
 }

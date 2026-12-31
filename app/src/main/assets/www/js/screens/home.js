@@ -15,6 +15,7 @@ const IC = {
   movies: S('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="7" r="1.7"/><circle cx="12" cy="17" r="1.7"/><circle cx="7" cy="12" r="1.7"/><circle cx="17" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>'),
   series: S('<rect x="3" y="9" width="18" height="11.5" rx="2"/><path d="M3 9l3-5.5h4L7 9M10 9l3-5.5h4L14 9M17 9l3-5.5"/><path d="M10 12.5l5 2.7-5 2.7z" fill="currentColor"/>'),
   favorites: S('<path d="M12 2.8l2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.4 6.3 20.5l1.2-6.4L2.8 9.6l6.4-.9z" fill="var(--accent2)" stroke="var(--accent)"/>'),
+  matches: S('<circle cx="12" cy="12" r="9"/><path d="M12 7.2l3.6 2.6-1.4 4.2H9.8L8.4 9.8z" fill="currentColor"/><path d="M12 3v4.2M3.4 9.6l5 .2M20.6 9.6l-5 .2M6 19l3.8-5M18 19l-3.8-5"/>'),
   catchup: S('<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3 4v5h5M12 7.5V12l3 2"/>'),
   recordings: S('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.6" fill="#ff4d4d" stroke="#ff4d4d"/>'),
   settings: S('<circle cx="12" cy="12" r="7.6" stroke-width="3.6" stroke-dasharray="2.9 2.9"/><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1.8"/>'),
@@ -31,7 +32,7 @@ const IC = {
   server: S('<rect x="3" y="4" width="18" height="6" rx="1.6"/><rect x="3" y="14" width="18" height="6" rx="1.6"/><path d="M7 7h.1M7 17h.1"/>'),
   cal: S('<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
 };
-const MENU = [['live', 'Live TV'], ['movies', 'Movies'], ['series', 'Series'], ['favorites', 'Favorites'], ['catchup', 'Catch-up'], ['recordings', 'Recordings'], ['settings', 'Settings'], ['about', 'About'], ['exit', 'Exit']];
+const MENU = [['live', 'Live TV'], ['movies', 'Movies'], ['series', 'Series'], ['favorites', 'Favorites'], ['matches', 'Matches'], ['catchup', 'Catch-up'], ['recordings', 'Recordings'], ['settings', 'Settings'], ['about', 'About'], ['exit', 'Exit']];
 const QUICK = [['search', 'Search'], ['history', 'Recently watched'], ['subs', 'Subscriptions'], ['activation', 'License & Activation']];
 const fmtD = (ts) => (ts ? new Date(ts * 1000).toLocaleDateString(undefined, { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—');
 

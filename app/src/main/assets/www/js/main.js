@@ -14,6 +14,8 @@ import { favoritesScreen, historyScreen, searchScreen, CatchupScreen, Recordings
 import { SettingsScreen, AboutScreen, applyTheme } from './screens/settings.js';
 import { openPlayer } from './screens/player.js';
 import { DISCLAIMER } from './screens/common.js';
+import { MatchesScreen } from './screens/matches.js';
+import { startWatch } from './football.js';
 import { kv, exitApp } from './native.js';
 
 function open(id) {
@@ -30,6 +32,7 @@ function open(id) {
     case 'subs': return nav.push(new SubsScreen());
     case 'settings': return nav.push(new SettingsScreen());
     case 'activation': return nav.push(new ActivationScreen());
+    case 'matches': return nav.push(new MatchesScreen());
     case 'about': return nav.push(new AboutScreen());
     case 'refresh': if (app.sub) loadWithProgress(app.sub); else toast(_('Add a subscription first')); return null;
   }
@@ -42,6 +45,7 @@ async function boot() {
   await loadLang(settings.get('language')); applyTheme();
   app.sub = subs.active();
   app.license = await loadLicense();
+  startWatch();
   setDispatcher((k, rep) => {
     if (hasLayer()) return layerKey(k);
     const s = nav.top(); if (!s) return false;
