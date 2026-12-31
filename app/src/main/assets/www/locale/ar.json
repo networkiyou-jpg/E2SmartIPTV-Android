@@ -796,5 +796,12 @@
 "Goal!": "هدف!",
 "Other": "أخرى",
 "Please wait…": "يرجى الانتظار…",
-"Your content is being loaded in the background. Don't worry — it will appear automatically in a few moments.": "جارٍ تحميل المحتوى في الخلفية. لا تقلق، سيظهر تلقائياً خلال لحظات."
+"Your content is being loaded in the background. Don't worry — it will appear automatically in a few moments.": "جارٍ تحميل المحتوى في الخلفية. لا تقلق، سيظهر تلقائياً خلال لحظات.",
+"Choose my teams": "اختيار فرقي",
+"Standings": "ترتيب الفرق",
+"Choose a league": "اختر البطولة",
+"Tick your teams (BACK when done)": "علّم على فرقك (رجوع عند الانتهاء)",
+"No standings available": "لا يوجد ترتيب لهذه البطولة",
+"Team": "الفريق",
+"Loading": "جارٍ التحميل"
 }

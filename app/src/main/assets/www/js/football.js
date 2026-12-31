@@ -64,6 +64,44 @@ export async function summary(id) {
   return { events, stats: stats.slice(0, 12) };
 }
 
+export const LEAGUES = [
+  ['eng.1', 'Premier League'], ['esp.1', 'La Liga'], ['ita.1', 'Serie A'], ['ger.1', 'Bundesliga'], ['fra.1', 'Ligue 1'],
+  ['uefa.champions', 'UEFA Champions League'], ['uefa.europa', 'UEFA Europa League'], ['uefa.europa.conf', 'UEFA Conference League'],
+  ['por.1', 'Liga Portugal'], ['ned.1', 'Eredivisie'], ['bel.1', 'Belgian Pro League'], ['tur.1', 'Süper Lig'], ['sco.1', 'Scottish Premiership'],
+  ['eng.2', 'EFL Championship'], ['ksa.1', 'Saudi Pro League'], ['mar.1', 'Botola Pro (Morocco)'], ['egy.1', 'Egyptian Premier League'],
+  ['alg.1', 'Ligue 1 (Algeria)'], ['tun.1', 'Ligue 1 (Tunisia)'], ['qat.1', 'Qatar Stars League'], ['uae.1', 'UAE Pro League'],
+  ['usa.1', 'MLS'], ['bra.1', 'Brasileirão'], ['arg.1', 'Argentine Primera'], ['caf.champions', 'CAF Champions League'],
+  ['fifa.world', 'FIFA World Cup'], ['uefa.euro', 'UEFA Euro'], ['caf.nations', 'Africa Cup of Nations'], ['conmebol.america', 'Copa América'],
+];
+
+export async function teamsOf(slug) {
+  const j = await getJson(`${BASE}/${slug}/teams`, 3600000);
+  const list = [];
+  for (const sp of j.sports || []) for (const lg of sp.leagues || []) for (const t of lg.teams || []) {
+    const x = t.team || t; list.push({ id: String(x.id), name: x.shortDisplayName || x.displayName || x.name, full: x.displayName || x.name, logo: (x.logos && x.logos[0] && x.logos[0].href) || '' });
+  }
+  return list.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export async function standings(slug) {
+  const j = await getJson(`https://site.api.espn.com/apis/v2/sports/soccer/${slug}/standings`, 300000);
+  const groups = [];
+  const walk = (node) => {
+    if (node.standings && node.standings.entries) {
+      const rows = node.standings.entries.map((e) => {
+        const st = {}; (e.stats || []).forEach((x) => { st[x.name] = x.displayValue != null ? x.displayValue : x.value; });
+        const t = e.team || {};
+        return { rank: Number(st.rank || 0), name: t.shortDisplayName || t.displayName || '?', logo: (t.logos && t.logos[0] && t.logos[0].href) || t.logo || '',
+          p: st.gamesPlayed, w: st.wins, d: st.ties, l: st.losses, gd: st.pointDifferential, pts: st.points };
+      }).sort((a, b) => (a.rank || 99) - (b.rank || 99));
+      groups.push({ name: node.name || '', rows });
+    }
+    (node.children || []).forEach(walk);
+  };
+  walk(j);
+  return groups;
+}
+
 export const isFav = (t) => !!fb.data.teams[t.id];
 export function toggleFav(t) {
   if (fb.data.teams[t.id]) delete fb.data.teams[t.id]; else fb.data.teams[t.id] = t.name;
